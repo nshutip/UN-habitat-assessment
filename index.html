@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>UN-Habitat Portal</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; background: #f5f5f5; }
+    .login-container { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    .dashboard { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    h2, h3 { color: #2c5aa0; margin-top: 0; }
+    input, select, button { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+    button { background: #2c5aa0; color: white; border: none; cursor: pointer; font-weight: bold; }
+    button:hover { background: #1e3d6f; }
+    .form-group { margin: 15px 0; }
+    .status { padding: 10px; background: #e8f4fd; border-left: 4px solid #2c5aa0; margin: 10px 0; }
+    .expenditure { font-size: 18px; font-weight: bold; color: #2c5aa0; }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h2>UN-Habitat Project Portal</h2>
+    <form onsubmit="login(event)">
+      <div class="form-group">
+        <input type="text" id="username" placeholder="Username" required>
+      </div>
+      <div class="form-group">
+        <input type="password" id="password" placeholder="Password" required>
+      </div>
+      <div class="form-group">
+        <select id="role" required>
+          <option value="">Select Role</option>
+          <option value="unhabitat">UN-Habitat Staff</option>
+          <option value="donor">Donor Organization</option>
+          <option value="government">Government Authority</option>
+        </select>
+      </div>
+      <button type="submit">Login</button>
+    </form>
+  </div>
+
+  <div id="dashboard" class="dashboard" style="display: none;"></div>
+
+  <script>
+    let projectData = {
+      expenditure: 100000,
+      status: "Feasibility Study 60% Complete"
+    };
+
+    function login(e) {
+      e.preventDefault();
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const role = document.getElementById('role').value;
+      
+      if (!username || !password || !role) {
+        alert('Please fill in all fields');
+        return;
+      }
+      
+      const dash = document.getElementById('dashboard');
+      dash.style.display = 'block';
+      dash.innerHTML = "";
+
+      if (role === "unhabitat") {
+        dash.innerHTML = `
+          <h3>UN-Habitat Staff Dashboard</h3>
+          <p>Welcome, ${username}!</p>
+          <div class="form-group">
+            <input type="number" id="expenditureInput" placeholder="Enter Project Expenditure ($)" value="${projectData.expenditure}">
+            <button type="button" onclick="updateExpenditure()">Update Expenditure</button>
+          </div>
+          <div class="form-group">
+            <input type="text" id="statusInput" placeholder="Enter Project Status" value="${projectData.status}">
+            <button type="button" onclick="updateStatus()">Update Status</button>
+          </div>
+          <div class="status">
+            <h4>Current Project Data</h4>
+            <p><strong>Expenditure:</strong> <span class="expenditure">$${projectData.expenditure.toLocaleString()}</span></p>
+            <p><strong>Status:</strong> ${projectData.status}</p>
+          </div>
+        `;
+      } else if (role === "donor") {
+        dash.innerHTML = `
+          <h3>Donor Organization Dashboard</h3>
+          <p>Welcome, ${username}!</p>
+          <div class="status">
+            <h4>Project Expenditure Information</h4>
+            <p><strong>Total Expenditure:</strong> <span class="expenditure">$${projectData.expenditure.toLocaleString()}</span></p>
+            <p><strong>Project Status:</strong> ${projectData.status}</p>
+          </div>
+        `;
+      } else if (role === "government") {
+        dash.innerHTML = `
+          <h3>Government Authority Dashboard</h3>
+          <p>Welcome, ${username}!</p>
+          <div class="status">
+            <h4>Project Status Report</h4>
+            <p><strong>Current Status:</strong> ${projectData.status}</p>
+            <p><strong>Total Expenditure:</strong> <span class="expenditure">$${projectData.expenditure.toLocaleString()}</span></p>
+          </div>
+        `;
+      }
+    }
+
+    function updateExpenditure() {
+      const value = document.getElementById('expenditureInput').value;
+      if (value && !isNaN(value)) {
+        projectData.expenditure = parseInt(value);
+        alert('Expenditure updated successfully!');
+        login({preventDefault: () => {}});
+      } else {
+        alert('Please enter a valid number');
+      }
+    }
+
+    function updateStatus() {
+      const value = document.getElementById('statusInput').value;
+      if (value.trim()) {
+        projectData.status = value;
+        alert('Status updated successfully!');
+        login({preventDefault: () => {}});
+      } else {
+        alert('Please enter a valid status');
+      }
+    }
+  </script>
+</body>
+</html>
